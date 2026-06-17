@@ -77,5 +77,5 @@ def export_to_txt(db_name, txt_name):
 
 if __name__ == "__main__":
     # Requirements: minimum 5,000 records. 
-    
-    generate_graph(2000, 8000)
+  
+    generate_graph(5000, 12500)
