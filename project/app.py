@@ -2,7 +2,6 @@
 Parallel Dijkstra — Web Backend
 --------------------------------
 Flask server that compiles the real dijkstra_parallel.cpp (OpenMP + SQLite)
-on first launch, then runs it as a subprocess for every request.
 """
 
 import os
@@ -51,7 +50,6 @@ def ensure_binary():
         print("[build] FAILED:", _build_error)
 
 
-# Rest of the functions (read_graph_info, parse_output, routes) same as before
 def read_graph_info():
     conn = sqlite3.connect(str(DB_PATH))
     cur = conn.cursor()
@@ -142,7 +140,10 @@ def api_run():
 
     cmd = [str(BINARY_PATH), str(destination), str(source), str(threads)]
     try:
-        result = subprocess.run(cmd, cwd=str(BASE_DIR), capture_output=True, text=True, timeout=60)
+        # Increased timeout for 5000 nodes
+        result = subprocess.run(cmd, cwd=str(BASE_DIR), capture_output=True, text=True, timeout=180)
+    except subprocess.TimeoutExpired:
+        return jsonify({"ok": False, "error": "The program timed out. Graph is very large."}), 504
     except Exception as exc:
         return jsonify({"ok": False, "error": str(exc)}), 500
 
